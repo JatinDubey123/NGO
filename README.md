@@ -4,10 +4,12 @@ Official website for **Jivan Aahar Foundation** — fighting hunger and restorin
 
 ## Stack
 
-- React + Vite
-- React Router
+- React 19 + Vite 5
+- React Router 7
 - Tailwind CSS v4
-- IntersectionObserver + CSS transitions for scroll reveals (no scroll-position library)
+- Vercel serverless functions in `api/` (ESM, Node 20+)
+- Supabase Postgres over the REST API (`fetch`, no SDK)
+- Razorpay Checkout in test mode
 
 ## Run locally
 
@@ -16,16 +18,110 @@ npm install
 npm run dev
 ```
 
-Then open the URL shown in the terminal (usually `http://localhost:5173`).
+The Vite dev server serves the front end on `http://localhost:5173`. The `api/`
+functions only run under `vercel dev`, so payment, contact and newsletter calls
+need either `vercel dev` or a deployed preview.
+
+```bash
+npm i -g vercel   # once
+vercel dev        # front end + api/ on http://localhost:3000
+```
 
 ## Pages
 
-- `/` — Home
-- `/about` — About
-- `/programs` — Programs (old `/services` redirects here)
-- `/gallery` — Gallery
-- `/get-involved` — Get involved / Give
-- `/contact` — Contact
+| Path | What it is |
+| --- | --- |
+| `/` | Home |
+| `/about` | About |
+| `/programs` | Programs (old `/services` redirects here) |
+| `/gallery` | Gallery |
+| `/get-involved` | Give, plus the thank-you wall |
+| `/thank-you?ref=...` | Post-payment receipt |
+| `/contact` | Contact, wired to the real endpoint |
+| `/privacy`, `/terms`, `/refund-policy` | Plain-language policies |
+| `/admin` | Staff donation desk (token login) |
+
+## How a donation works
+
+1. The widget collects amount and frequency, then donor details and an
+   **optional** consent to appear on the wall (name + amount).
+2. `POST /api/checkout` validates everything server-side, creates a Razorpay
+   order (or subscription), and writes a `created` row in `donations`.
+3. Razorpay Checkout opens. On success the browser posts the three signed values
+   to `POST /api/verify`.
+4. `verify` checks the HMAC signature, fetches the payment from Razorpay, confirms
+   the amount, marks the row `captured`, and emails a receipt.
+5. The donor lands on `/thank-you?ref=JA-...`, which reads the row back.
+6. `POST /api/webhook` independently records `payment.captured`, `payment.failed`
+   and `refund.processed`. It is idempotent and replayable from `/admin`.
+
+The browser is never trusted for amount, status or consent: all of it is re-read
+from Razorpay and the database on the server.
+
+## Environment
+
+Copy `.env.example` to `.env.local` for `vercel dev`, and add the same keys in
+Vercel → Project → Settings → Environment Variables.
+
+| Key | Needed for |
+| --- | --- |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | checkout and verification (`rzp_test_...` for now) |
+| `RAZORPAY_WEBHOOK_SECRET` | webhook signature check |
+| `RAZORPAY_PLAN_ID_MONTHLY` | monthly giving; leave blank to hide it |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | database writes and the wall |
+| `ADMIN_TOKEN` | `/admin` login (long random string) |
+| `RESEND_API_KEY`, `MAIL_FROM`, `NOTIFY_EMAIL` | receipts and contact alerts (optional) |
+| `SITE_URL` | absolute links in email |
+
+## Database
+
+Run `supabase/schema.sql` once in the Supabase SQL editor, then `supabase/seed.sql`
+for the demo wall data.
+
+- `donations` is the source of truth: status, amount in **paise**, consent, hidden.
+- `webhook_events` stores every verified payload before processing, so a failed
+  handler can be replayed from `/admin` instead of losing money events.
+- `contact_messages` and `subscribers` back the two forms.
+- Row level security is on with **no** policies; only the service role key reaches
+  the tables, and that key exists only in serverless functions.
+- `public_donor_wall` and `public_donation_stats` are read-only views that strip
+  emails and hide refunded, failed or non-consented rows.
+
+## Razorpay setup (test mode)
+
+1. Dashboard → Account & Settings → API Keys → generate **test** keys.
+2. Webhooks → add `https://<your-domain>/api/webhook` with
+   `payment.captured`, `payment.failed`, `refund.processed`,
+   `subscription.charged`; copy the signing secret into `RAZORPAY_WEBHOOK_SECRET`.
+3. Monthly giving needs a Plan created in the dashboard; put its id in
+   `RAZORPAY_PLAN_ID_MONTHLY`. Until then the monthly tab stays disabled and the
+   API answers `503` rather than pretending.
+
+Test cards: `4111 1111 1111 1111`, any future expiry, any CVV. UPI: `success@razorpay`.
+
+## Staff desk
+
+`/admin` uses a single shared `ADMIN_TOKEN`. A successful login sets an HMAC-signed,
+HttpOnly, SameSite=Strict cookie for twelve hours. From there you can filter and
+search gifts, hide or restore a wall entry, refund a captured payment, and replay a
+webhook event.
+
+This is deliberately small. For a real team, replace it with individual accounts
+and an audit log.
+
+## Demo mode
+
+Everything runs in Razorpay test mode. No real money moves. The wall is seeded with
+realistic sample donors and the UI labels payments as test mode; remove
+`supabase/seed.sql` data before a live launch.
+
+## What is intentionally not done
+
+- No 80G/12A claims and no tax receipts: the site says so plainly instead.
+- No analytics, no ad cookies, no third-party trackers.
+- No email double opt-in for the newsletter (single opt-in, one-click unsubscribe
+  by reply until a campaign tool is chosen).
+- Impact figures on the marketing pages still need verification by the foundation.
 
 ## Design system
 
