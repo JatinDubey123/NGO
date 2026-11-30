@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { site } from '../data/content'
+import { api } from '../lib/api'
 import { PageHero } from '../components/sections'
 import { Button, Container, Eyebrow, Icon, Reveal, Section } from '../components/ui'
 
@@ -41,12 +42,11 @@ const initialForm = {
 }
 
 export default function Contact() {
-  const location = useLocation()
-  const gift = location.state?.gift
-
   const [form, setForm] = useState(initialForm)
   const [errors, setErrors] = useState({})
   const [sent, setSent] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [sendError, setSendError] = useState('')
 
   const onChange = (event) => {
     const { name, value } = event.target
@@ -64,13 +64,23 @@ export default function Contact() {
     return next
   }
 
-  const onSubmit = (event) => {
+  const onSubmit = async (event) => {
     event.preventDefault()
     const next = validate()
     setErrors(next)
     if (Object.keys(next).length) return
-    setSent(true)
-    setForm(initialForm)
+
+    setSubmitting(true)
+    setSendError('')
+    try {
+      await api('/api/contact', { method: 'POST', body: form })
+      setSent(true)
+      setForm(initialForm)
+    } catch (problem) {
+      setSendError(problem.message)
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   const fieldCls = (name) =>
@@ -85,29 +95,6 @@ export default function Contact() {
         title="Let's talk about the change we can make"
         lead="Questions about giving, partnering or volunteering? We would love to hear from you — a real person will reply."
       />
-
-      {gift ? (
-        <Section tone="marigold" className="py-10 sm:py-12">
-          <Container className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-4">
-              <span className="grid h-12 w-12 place-items-center rounded-full bg-ink text-marigold-300">
-                <Icon name="hand-heart" className="h-6 w-6" />
-              </span>
-              <div>
-                <p className="font-display text-lg font-semibold text-ink">
-                  Your gift: ₹{gift.amount.toLocaleString('en-IN')} · {gift.frequency}
-                </p>
-                <p className="text-sm text-ink/75">
-                  Share your details below and our team will complete your gift with you.
-                </p>
-              </div>
-            </div>
-            <Button to="/get-involved" variant="ink" size="sm">
-              Change amount
-            </Button>
-          </Container>
-        </Section>
-      ) : null}
 
       <Section tone="paper">
         <Container className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
@@ -281,8 +268,15 @@ export default function Contact() {
                 </label>
 
                 <div className="sm:col-span-2">
-                  <Button type="submit" variant="solid" size="lg" icon="arrow-right" className="w-full sm:w-auto">
-                    Send message
+                  <Button
+                    type="submit"
+                    variant="solid"
+                    size="lg"
+                    icon="arrow-right"
+                    disabled={submitting}
+                    className="w-full sm:w-auto disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {submitting ? 'Sending…' : 'Send message'}
                   </Button>
                 </div>
 
@@ -290,6 +284,11 @@ export default function Contact() {
                   {sent ? (
                     <p className="rounded-2xl border border-forest-200 bg-forest-50 px-4 py-3 text-sm font-medium text-forest-800">
                       Thank you — your message has been received. We will be in touch shortly.
+                    </p>
+                  ) : null}
+                  {sendError ? (
+                    <p className="mt-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+                      {sendError}
                     </p>
                   ) : null}
                 </div>

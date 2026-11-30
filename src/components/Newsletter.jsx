@@ -1,22 +1,31 @@
 import { useId, useState } from 'react'
+import { api } from '../lib/api'
 import { Icon } from './ui'
 
-export default function Newsletter({ tone = 'light' }) {
+export default function Newsletter({ tone = 'light', source = 'footer' }) {
   const id = useId()
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState('idle')
   const [error, setError] = useState('')
 
-  const onSubmit = (event) => {
+  const onSubmit = async (event) => {
     event.preventDefault()
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
       setError('Please enter a valid email address.')
       setStatus('error')
       return
     }
+
     setError('')
-    setStatus('done')
-    setEmail('')
+    setStatus('sending')
+    try {
+      await api('/api/subscribe', { method: 'POST', body: { email, source } })
+      setStatus('done')
+      setEmail('')
+    } catch (problem) {
+      setError(problem.message)
+      setStatus('error')
+    }
   }
 
   const dark = tone === 'light'
@@ -57,13 +66,14 @@ export default function Newsletter({ tone = 'light' }) {
         </div>
         <button
           type="submit"
-          className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold transition duration-300 hover:-translate-y-0.5 ${
+          disabled={status === 'sending'}
+          className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold transition duration-300 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 ${
             dark
               ? 'bg-marigold-400 text-ink hover:bg-marigold-300'
               : 'bg-forest-700 text-paper hover:bg-forest-800'
           }`}
         >
-          Subscribe
+          {status === 'sending' ? 'Joining…' : 'Subscribe'}
           <Icon name="send" className="h-4 w-4" />
         </button>
       </div>

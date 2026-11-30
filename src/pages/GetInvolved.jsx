@@ -1,5 +1,6 @@
 import { site } from '../data/content'
 import DonationWidget from '../components/DonationWidget'
+import DonorWall from '../components/DonorWall'
 import { CTASection, JourneySection, PageHero, WaysToGive } from '../components/sections'
 import { Container, Eyebrow, Icon, Reveal, Section } from '../components/ui'
 
@@ -78,6 +79,8 @@ export default function GetInvolved() {
           </Reveal>
         </Container>
       </Section>
+
+      <DonorWall />
 
       <JourneySection tone="paper2" />
 
