@@ -67,7 +67,7 @@ Vercel → Project → Settings → Environment Variables.
 | --- | --- |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | checkout and verification (`rzp_test_...` for now) |
 | `RAZORPAY_WEBHOOK_SECRET` | webhook signature check |
-| `RAZORPAY_PLAN_ID_MONTHLY` | monthly giving; leave blank to hide it |
+| `RAZORPAY_PLAN_ID_MONTHLY` | monthly giving; the plan amount is what gets charged. Leave blank to hide it |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | database writes and the wall |
 | `ADMIN_TOKEN` | `/admin` login (long random string) |
 | `RESEND_API_KEY`, `MAIL_FROM`, `NOTIFY_EMAIL` | receipts and contact alerts (optional) |
@@ -89,15 +89,37 @@ for the demo wall data.
 
 ## Razorpay setup (test mode)
 
-1. Dashboard → Account & Settings → API Keys → generate **test** keys.
-2. Webhooks → add `https://<your-domain>/api/webhook` with
-   `payment.captured`, `payment.failed`, `refund.processed`,
-   `subscription.charged`; copy the signing secret into `RAZORPAY_WEBHOOK_SECRET`.
+1. Dashboard → **Test Mode** → Account & Settings → API Keys → generate **test** keys.
+2. Webhooks → add `https://<your-domain>/api/webhook` with `payment.captured`,
+   `payment.failed`, `refund.processed`, `refund.created` and `subscription.charged`;
+   copy the signing secret into `RAZORPAY_WEBHOOK_SECRET`.
 3. Monthly giving needs a Plan created in the dashboard; put its id in
-   `RAZORPAY_PLAN_ID_MONTHLY`. Until then the monthly tab stays disabled and the
-   API answers `503` rather than pretending.
+   `RAZORPAY_PLAN_ID_MONTHLY`. A subscription always charges the **plan's** amount,
+   so that amount is what the widget shows, what is stored and what the receipt
+   says. If the plan cannot be read, the tab stays hidden and the API answers 503.
 
-Test cards: `4111 1111 1111 1111`, any future expiry, any CVV. UPI: `success@razorpay`.
+Test cards, any CVV and any future expiry:
+
+| Method | Value |
+| --- | --- |
+| Visa debit | `4100 2800 0000 1007` |
+| Mastercard credit | `5555 5100 0008 1006` |
+| Mastercard prepaid | `5180 2872 0009 1001` |
+| RuPay credit | `6527 6589 0000 1005` |
+| UPI success / failure | `success@razorpay` / `failure@razorpay` |
+
+Card payments land on a mock bank page with Success and Failure buttons.
+
+## Setup check
+
+```bash
+npm run doctor     # reads .env.local and prints a pass/fail list
+```
+
+It checks Node, every required variable, that Razorpay accepts the key pair, that
+the `donations` table answers with the service role key, and that the monthly plan
+resolves. After deploying, open `/api/health` for the same answer from inside
+Vercel; it reports presence only, never a key.
 
 ## Staff desk
 
