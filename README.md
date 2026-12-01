@@ -7,7 +7,7 @@ Official website for **Jivan Aahar Foundation**: fighting hunger and restoring d
 - React 19 + Vite 5
 - React Router 7
 - Tailwind CSS v4
-- Vercel serverless functions in `api/` (ESM, Node 20+)
+- Vercel serverless functions in `api/` (ESM, Node 22+)
 - Supabase Postgres over the REST API (`fetch`, no SDK)
 - Razorpay Checkout in test mode
 
@@ -52,8 +52,9 @@ vercel dev        # front end + api/ on http://localhost:3000
 4. `verify` checks the HMAC signature, fetches the payment from Razorpay, confirms
    the amount, marks the row `captured`, and emails a receipt.
 5. The donor lands on `/thank-you?ref=JA-...`, which reads the row back.
-6. `POST /api/webhook` independently records `payment.captured`, `payment.failed`
-   and `refund.processed`. It is idempotent and replayable from `/admin`.
+6. `POST /api/webhook` independently records `payment.captured`, `payment.failed`,
+   `refund.processed`, `refund.created` and `subscription.charged`. It is
+   idempotent and replayable from `/admin`.
 
 The browser is never trusted for amount, status or consent: all of it is re-read
 from Razorpay and the database on the server.
@@ -73,10 +74,39 @@ Vercel → Project → Settings → Environment Variables.
 | `RESEND_API_KEY`, `MAIL_FROM`, `NOTIFY_EMAIL` | receipts and contact alerts (optional) |
 | `SITE_URL` | absolute links in email |
 
-## Database
+`vercel env pull` writes `.env.local` for you and adds `VERCEL_OIDC_TOKEN`, a
+short-lived deployment token. It belongs in that file only: never copy it into
+`.env.example` or into Vercel's own variables. `npm run doctor` ignores it.
 
-Run `supabase/schema.sql` once in the Supabase SQL editor, then `supabase/seed.sql`
-for the demo wall data.
+## Supabase setup
+
+1. Create a project at [supabase.com/dashboard](https://supabase.com/dashboard).
+   Mumbai or Singapore is the closest region for Indian donors, and the free
+   plan is enough for this site.
+2. Open **Settings → API** and copy two values:
+   - **Project URL**, like `https://abcdefgh.supabase.co`
+   - the **service_role** key under Project API keys. Reveal it and copy the
+     whole string.
+   Do not use the `anon` key here. The server needs to bypass row level security,
+   and the anon key cannot.
+3. Open **SQL Editor → New query**, paste all of `supabase/schema.sql`, and Run.
+   It creates the tables and the two public views, and turns RLS on with no
+   policies.
+4. Optional, for the seminar demo: paste `supabase/seed.sql` and Run. It inserts
+   22 sample gifts marked `JA-DEMO...`, 18 of which reach the wall, and it is
+   safe to re-run.
+5. Check **Table Editor** for `donations`, `webhook_events`, `contact_messages`
+   and `subscribers`. Check **Database → Views**, or run
+   `select count(*) from public_donor_wall;`, for the two read-only views.
+6. Put the URL and the service_role key into `.env.local` and into Vercel, for
+   both Production and Preview. Run `npm run doctor` until the Supabase line is
+   ok.
+7. Keep the service_role key server-side only. It bypasses every RLS policy, so
+   it must never appear in `src/`, in a `VITE_` variable, or in a screenshot.
+
+A free project pauses after about a week without activity. Opening the site or
+the dashboard wakes it, and the first request after a pause can take a few
+seconds.
 
 - `donations` is the source of truth: status, amount in **paise**, consent, hidden.
 - `webhook_events` stores every verified payload before processing, so a failed
@@ -120,6 +150,32 @@ It checks Node, every required variable, that Razorpay accepts the key pair, tha
 the `donations` table answers with the service role key, and that the monthly plan
 resolves. After deploying, open `/api/health` for the same answer from inside
 Vercel; it reports presence only, never a key.
+
+## GitHub and Vercel
+
+The repository is `github.com/JatinDubey123/NGO` and `main` tracks `origin/main`.
+
+```bash
+git status
+git add -A
+git commit -m "feat: ..."
+git push origin main
+```
+
+- CI: `.github/workflows/ci.yml` runs `npm ci`, `npx oxlint` and `npm run build`
+  on every push and pull request, and fails if an `.env` file is ever tracked.
+- Vercel: Project → Settings → Git should point at this repository with `main`
+  as the Production Branch. A push to `main` deploys production; a pull request
+  gets its own preview URL.
+- Environment variables live in Vercel, not in GitHub. Do not add them as
+  Actions secrets, because the functions read them at runtime.
+- `.gitignore` covers `.env*`, `.vercel`, `node_modules` and `dist`, with one
+  exception for `.env.example`.
+- If a key is ever committed: rotate it first (Razorpay keys, Supabase service
+  role, `ADMIN_TOKEN`), then remove it from history with `git filter-repo` and
+  force push. Rotating matters more than rewriting history.
+- Optional: Settings → Branches → protect `main` and require the CI check before
+  merging.
 
 ## Staff desk
 
