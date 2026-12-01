@@ -15,7 +15,11 @@ export default function DonationWidget() {
   const id = useId()
   const navigate = useNavigate()
 
-  const [config, setConfig] = useState({ demoMode: true, monthlyEnabled: false })
+  const [config, setConfig] = useState({
+    demoMode: true,
+    monthlyEnabled: false,
+    monthlyAmountPaise: null,
+  })
   const [stage, setStage] = useState('amount')
   const [frequency, setFrequency] = useState('one-time')
   const [amount, setAmount] = useState(1000)
@@ -40,8 +44,16 @@ export default function DonationWidget() {
     }
   }, [])
 
-  const isCustom = amount === 'custom'
-  const effective = isCustom ? Number(custom || 0) : amount
+  const monthlyRupees = config.monthlyAmountPaise
+    ? Math.round(config.monthlyAmountPaise / 100)
+    : null
+  const monthlyFixed = frequency === 'monthly' && Boolean(monthlyRupees)
+  const isCustom = !monthlyFixed && amount === 'custom'
+  const effective = monthlyFixed
+    ? monthlyRupees
+    : isCustom
+      ? Number(custom || 0)
+      : amount
   const equivalent = giftEquivalences[effective]
   const monthlyOff = frequency === 'monthly' && !config.monthlyEnabled
 
@@ -203,6 +215,17 @@ export default function DonationWidget() {
             <legend className="text-[0.72rem] font-semibold tracking-[0.2em] text-forest-600 uppercase">
               Choose an amount
             </legend>
+            {monthlyFixed ? (
+              <div className="mt-3 rounded-2xl border border-forest-700/20 bg-forest-50 px-4 py-5">
+                <p className="font-display text-2xl font-semibold text-forest-900">
+                  {formatINR(monthlyRupees * 100)}
+                </p>
+                <p className="mt-1 text-sm text-ink-soft">
+                  Every month. The plan fixes this amount, so every monthly donor gives the same.
+                </p>
+              </div>
+            ) : (
+              <>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {givingAmounts.map((value) => (
                 <button
@@ -256,6 +279,8 @@ export default function DonationWidget() {
                 />
               </div>
             ) : null}
+              </>
+            )}
           </fieldset>
 
           <div className="mt-8 rounded-3xl bg-forest-900 p-6 text-paper">

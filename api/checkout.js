@@ -3,6 +3,7 @@ import { validateDonation } from './_lib/validate.js'
 import { assertEnv, isDemoMode, monthlyEnabled } from './_lib/env.js'
 import { insert } from './_lib/supabase.js'
 import { createOrder, createSubscription } from './_lib/razorpay.js'
+import { monthlyPlan } from './_lib/monthly.js'
 import { newReceiptRef } from './_lib/format.js'
 
 export default guard(async (req, res) => {
@@ -28,6 +29,7 @@ export default guard(async (req, res) => {
     source: 'website',
   }
 
+  let amountPaise = input.amountPaise
   let orderId = null
   let subscriptionId = null
 
@@ -35,8 +37,17 @@ export default guard(async (req, res) => {
     if (!monthlyEnabled()) {
       throw new HttpError(503, 'Monthly giving is not switched on yet. Please choose one-time for now.')
     }
+
+    // A subscription charges the plan, so the plan decides the amount. Anything
+    // typed on the page is ignored on purpose.
+    const plan = await monthlyPlan()
+    if (!plan) {
+      throw new HttpError(503, 'Monthly giving is not available right now. Please choose one-time.')
+    }
+
+    amountPaise = plan.amountPaise
     const subscription = await createSubscription({
-      planId: process.env.RAZORPAY_PLAN_ID_MONTHLY,
+      planId: plan.id,
       totalCount: 24,
       notes,
       email: input.email,
@@ -45,7 +56,7 @@ export default guard(async (req, res) => {
     subscriptionId = subscription.id
   } else {
     const order = await createOrder({
-      amountPaise: input.amountPaise,
+      amountPaise,
       receipt: receiptRef,
       notes,
     })
@@ -59,7 +70,7 @@ export default guard(async (req, res) => {
       receipt_ref: receiptRef,
       order_id: orderId,
       subscription_id: subscriptionId,
-      amount_paise: input.amountPaise,
+      amount_paise: amountPaise,
       frequency: input.frequency,
       status: 'created',
       donor_name: input.name,
@@ -77,7 +88,7 @@ export default guard(async (req, res) => {
     mode: input.frequency === 'monthly' ? 'subscription' : 'order',
     orderId,
     subscriptionId,
-    amountPaise: input.amountPaise,
+    amountPaise,
     keyId: process.env.RAZORPAY_KEY_ID,
     demoMode: isDemoMode(),
   })

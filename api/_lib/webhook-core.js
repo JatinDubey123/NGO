@@ -13,13 +13,31 @@ async function findByPaymentOrOrder({ paymentId, orderId }) {
   return null
 }
 
+// Every monthly charge arrives as a fresh payment on the same subscription. The
+// pending row created at checkout, and later the most recent charge, are what we
+// copy donor details from.
+async function findBySubscription(subscriptionId, { pendingOnly = false } = {}) {
+  if (!subscriptionId) return null
+  const pending = pendingOnly ? '&payment_id=is.null' : ''
+  const rows = await select(
+    'donations',
+    `subscription_id=eq.${enc(subscriptionId)}&select=*&order=captured_at.desc.nullslast&limit=1${pending}`,
+  )
+  return rows?.[0] || null
+}
+
 export async function captureDonation({ payment, order }) {
   const paymentId = payment?.id || null
   const orderId = order?.id || payment?.order_id || null
+  const subscriptionId = payment?.subscription_id || order?.subscription_id || null
   const amountPaise = Number(payment?.amount ?? order?.amount ?? 0)
   if (!amountPaise) return { ignored: 'no amount on event' }
 
-  const existing = await findByPaymentOrOrder({ paymentId, orderId })
+  let existing = await findByPaymentOrOrder({ paymentId, orderId })
+  if (!existing && subscriptionId) {
+    existing = await findBySubscription(subscriptionId, { pendingOnly: true })
+  }
+
   if (existing) {
     if (existing.status === 'captured') return { duplicate: true, donation: existing }
     if (existing.status === 'refunded') return { duplicate: true, donation: existing }
@@ -29,6 +47,7 @@ export async function captureDonation({ payment, order }) {
     const [updated] = await update('donations', `id=eq.${enc(existing.id)}`, {
       status: 'captured',
       payment_id: paymentId || existing.payment_id,
+      subscription_id: subscriptionId || existing.subscription_id,
       method: payment?.method || existing.method,
       captured_at: new Date().toISOString(),
       impact_label: impactLabel(existing.amount_paise, existing.frequency),
@@ -36,26 +55,42 @@ export async function captureDonation({ payment, order }) {
     return { donation: updated || existing }
   }
 
-  // No local row (subscription charge, or the browser closed before checkout
-  // returned). Recover everything we can from the webhook notes.
-  const notes = payment?.notes || order?.notes || {}
+  // No local row (a subscription renewal, or the browser closed before checkout
+  // returned). Recover everything we can from the previous charge and the notes.
+  const anchor = subscriptionId ? await findBySubscription(subscriptionId) : null
+  const notes = {
+    ...(anchor
+      ? {
+          donor_name: anchor.donor_name,
+          donor_email: anchor.donor_email,
+          frequency: anchor.frequency,
+          consent_public: anchor.consent_public ? 'true' : 'false',
+          is_anonymous: anchor.is_anonymous ? 'true' : 'false',
+        }
+      : {}),
+    ...(payment?.notes || order?.notes || {}),
+  }
+
   const frequency = notes.frequency === 'monthly' ? 'monthly' : 'one-time'
   const consent = String(notes.consent_public) === 'true'
+  const anonymous = String(notes.is_anonymous) === 'true'
   const donorName = notes.donor_name || 'A kind donor'
+  const receiptRef =
+    subscriptionId && anchor ? newReceiptRef() : notes.receipt_ref || newReceiptRef()
 
   const row = {
-    receipt_ref: notes.receipt_ref || newReceiptRef(),
+    receipt_ref: receiptRef,
     order_id: orderId,
     payment_id: paymentId,
-    subscription_id: payment?.subscription_id || notes.subscription_id || null,
+    subscription_id: subscriptionId,
     amount_paise: amountPaise,
     frequency,
     status: 'captured',
     method: payment?.method || null,
     donor_name: donorName,
-    donor_email: payment?.email || notes.donor_email || null,
-    display_name: consent && String(notes.is_anonymous) !== 'true' ? donorName : null,
-    is_anonymous: String(notes.is_anonymous) === 'true',
+    donor_email: notes.donor_email || payment?.email || null,
+    display_name: consent && !anonymous ? donorName : null,
+    is_anonymous: anonymous,
     consent_public: consent,
     consent_at: consent ? new Date().toISOString() : null,
     impact_label: impactLabel(amountPaise, frequency),

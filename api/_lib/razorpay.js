@@ -24,6 +24,16 @@ async function rzp(path, { method = 'GET', body } = {}) {
   }
 
   if (!response.ok) {
+    if (response.status === 401 || response.status === 403) {
+      const blocked = new Error(
+        'Razorpay rejected the API keys. Check that RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET are a matching test-mode pair.',
+      )
+      blocked.statusCode = 500
+      blocked.configMissing = true
+      blocked.razorpay = data
+      throw blocked
+    }
+
     const error = new Error(
       `Razorpay ${method} ${path} failed: ${data?.error?.description || response.statusText}`,
     )
@@ -36,6 +46,8 @@ async function rzp(path, { method = 'GET', body } = {}) {
 
 export const createOrder = ({ amountPaise, receipt, notes }) =>
   rzp('/orders', { method: 'POST', body: { amount: amountPaise, currency: 'INR', receipt, notes } })
+
+export const fetchPlan = (planId) => rzp(`/plans/${encodeURIComponent(planId)}`)
 
 export const createSubscription = ({ planId, totalCount, notes, email, phone }) =>
   rzp('/subscriptions', {
