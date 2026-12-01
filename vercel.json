@@ -1,6 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }],
+  "rewrites": [
+    { "source": "/api/config", "destination": "/api/health?view=config" },
+    { "source": "/api/admin/logout", "destination": "/api/admin/login?action=logout" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ],
   "functions": {
     "api/**/*.js": { "maxDuration": 30 }
   },

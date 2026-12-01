@@ -8,6 +8,26 @@ import { select } from './_lib/supabase.js'
 export default guard(async (req, res) => {
   requireMethod(req, 'GET')
 
+  // /api/config rewrites here with ?view=config, which keeps this deployment
+  // inside the Hobby plan's serverless function limit.
+  if (new URL(req.url, 'http://internal').searchParams.get('view') === 'config') {
+    const plan = monthlyEnabled() ? await monthlyPlan() : null
+    json(
+      res,
+      200,
+      {
+        demoMode: isDemoMode(),
+        monthlyEnabled: Boolean(plan),
+        monthlyAmountPaise: plan?.amountPaise ?? null,
+        currency: 'INR',
+        minAmountRupees: 100,
+        mealCostRupees: 100,
+      },
+      { 'Cache-Control': 'public, s-maxage=300' },
+    )
+    return
+  }
+
   const keys = {
     razorpayKeys: Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET),
     testMode: isDemoMode(),
