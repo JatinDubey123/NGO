@@ -13,9 +13,9 @@ export const site = {
   tagline: 'Nourishment for every table',
   description:
     'Jivan Aahar Foundation fights hunger and restores dignity, one shared meal, one child, one community at a time.',
-  email: 'hello@jivanaahar.org',
-  phone: '+91 93993 45989',
-  phoneHref: 'tel:+919399345989',
+  email: 'jivanaahar248@gmail.com',
+  phone: '+91 98xxx xxxx9',
+  phoneHref: '/contact',
   address: {
     line1: 'Khandwekar Villa, near Lendra Park',
     line2: 'Ramdaspeth, Nagpur, Maharashtra',
