@@ -24,7 +24,7 @@ export default function GetInvolved() {
       <PageHero
         eyebrow="Get involved"
         title="Turn your kindness into a full plate"
-        lead="Give what you can — money, time or resources. Every contribution goes straight into meals, kits and care for people who need them."
+        lead="Give what you can: money, time or resources. Every contribution goes straight into meals, kits and care for people who need them."
       />
 
       <Section tone="paper">

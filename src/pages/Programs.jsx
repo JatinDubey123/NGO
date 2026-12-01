@@ -8,7 +8,7 @@ export default function Programs() {
       <PageHero
         eyebrow="Our programs"
         title="Six ways we show up for our neighbours"
-        lead="Hunger relief, education, healthcare, women's empowerment, the environment and child welfare — designed to work together so change actually lasts."
+        lead="Hunger relief, education, healthcare, women's empowerment, the environment and child welfare, designed to work together so change actually lasts."
       >
         <div className="flex flex-wrap gap-3">
           <Button to="/get-involved" variant="accent" icon="arrow-right">

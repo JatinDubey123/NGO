@@ -12,7 +12,7 @@ const pillars = [
   {
     icon: 'bowl',
     title: 'Our mission',
-    text: 'To eliminate hunger and empower lives by making food, education and support accessible to all. We believe in building a better world — one act of kindness at a time.',
+    text: 'To eliminate hunger and empower lives by making food, education and support accessible to all. We believe in building a better world, one act of kindness at a time.',
   },
   {
     icon: 'globe',
@@ -32,7 +32,7 @@ export default function About() {
       <PageHero
         eyebrow="About us"
         title="Compassion, turned into action"
-        lead="At Jivan Aahar we unite compassion with action — creating real change, one meal, one life at a time."
+        lead="At Jivan Aahar we unite compassion with action, creating real change, one meal, one life at a time."
       >
         <div className="flex flex-wrap gap-3">
           <Button to="/get-involved" variant="accent" icon="arrow-right">
@@ -54,7 +54,7 @@ export default function About() {
             <div className="mt-6 space-y-4 text-lead text-ink-soft">
               <p>
                 In 2020, a small group of volunteers in Nagpur began cooking and sharing meals with
-                neighbours who had gone without. That single kitchen became Jivan Aahar — literally
+                neighbours who had gone without. That single kitchen became Jivan Aahar: literally
                 &ldquo;food for life&rdquo;, the old promise that everyone eats, together.
               </p>
               <p>
@@ -63,7 +63,7 @@ export default function About() {
                 and volunteers power drives across twelve cities.
               </p>
               <p>
-                The mission has never changed — no one should sleep hungry, and dignity should never
+                The mission has never changed: no one should sleep hungry, and dignity should never
                 depend on circumstance.
               </p>
             </div>
@@ -133,7 +133,7 @@ export default function About() {
       <ValuesGrid tone="paper" />
       <CTASection
         eyebrow="Work with us"
-        title="Whether you give, volunteer or spread the word — you matter"
+        title="Whether you give, volunteer or spread the word, you matter"
         text="Every action helps us nourish lives and restore hope. Join a movement of people who refuse to look away."
       />
     </>

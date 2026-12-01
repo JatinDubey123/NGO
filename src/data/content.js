@@ -1,5 +1,5 @@
 // ============================================================
-// Jivan Aahar Foundation — site content
+// Jivan Aahar Foundation: site content
 //
 // NOTE ON NUMBERS & QUOTES
 // Values marked "PLACEHOLDER" are illustrative stand-ins that need
@@ -12,7 +12,7 @@ export const site = {
   shortName: 'Jivan Aahar',
   tagline: 'Nourishment for every table',
   description:
-    'Jivan Aahar Foundation fights hunger and restores dignity — one shared meal, one child, one community at a time.',
+    'Jivan Aahar Foundation fights hunger and restores dignity, one shared meal, one child, one community at a time.',
   email: 'hello@jivanaahar.org',
   phone: '+91 93993 45989',
   phoneHref: 'tel:+919399345989',
@@ -22,8 +22,8 @@ export const site = {
     country: 'India',
   },
   hours: [
-    { day: 'Monday – Friday', time: '9:00 AM – 6:00 PM IST' },
-    { day: 'Saturday', time: '10:00 AM – 4:00 PM IST' },
+    { day: 'Monday to Friday', time: '9:00 AM to 6:00 PM IST' },
+    { day: 'Saturday', time: '10:00 AM to 4:00 PM IST' },
     { day: 'Sunday', time: 'Closed' },
   ],
   founded: 2020,
@@ -71,7 +71,7 @@ export const heroSlides = [
   },
 ]
 
-// PLACEHOLDER figures — verify against the foundation's records.
+// PLACEHOLDER figures: verify against the foundation's records.
 export const impactStats = [
   {
     to: 25000,
@@ -102,7 +102,7 @@ export const fundUses = [
   },
 ]
 
-// PLACEHOLDER amounts — confirm the real cost-per-impact with the team.
+// PLACEHOLDER amounts: confirm the real cost-per-impact with the team.
 export const journeySteps = [
   {
     amount: '₹100',
@@ -201,7 +201,7 @@ export const coreValues = [
   },
 ]
 
-// PLACEHOLDER timeline — confirm dates and milestones with the team.
+// PLACEHOLDER timeline: confirm dates and milestones with the team.
 export const timeline = [
   {
     year: '2020',
@@ -278,7 +278,7 @@ export const galleryItems = [
   {
     id: 8,
     title: 'Food Distribution on Independence Day',
-    description: 'Celebrating freedom by sharing it — meal kits for the whole street.',
+    description: 'Celebrating freedom by sharing it: meal kits for the whole street.',
     category: 'Hunger Relief',
     image: '/assets/IndependenceDay-CeorYN88.jpg',
   },
@@ -312,7 +312,7 @@ export const galleryItems = [
   },
 ]
 
-// PLACEHOLDER quotes — replace with real, consented beneficiary stories.
+// PLACEHOLDER quotes: replace with real, consented beneficiary stories.
 export const stories = [
   {
     quote:
@@ -344,14 +344,14 @@ export const waysToGive = [
   {
     icon: 'calendar',
     title: 'Give monthly',
-    text: 'A steady gift keeps our kitchens cooking all year — the most powerful way to help.',
+    text: 'A steady gift keeps our kitchens cooking all year, the most powerful way to help.',
     cta: 'Start giving',
     to: '/get-involved',
   },
   {
     icon: 'sparkle',
     title: 'Fundraise for us',
-    text: 'Birthdays, marathons, weddings — turn any moment into meals for a community.',
+    text: 'Birthdays, marathons, weddings: turn any moment into meals for a community.',
     cta: 'Start a fundraiser',
     to: '/contact',
   },
@@ -391,13 +391,13 @@ export const faqs = [
   },
   {
     q: 'Where does Jivan Aahar work?',
-    a: 'We started in Nagpur, Maharashtra, and now run drives across twelve cities — partnering with local volunteers wherever the need is greatest.',
+    a: 'We started in Nagpur, Maharashtra, and now run drives across twelve cities, partnering with local volunteers wherever the need is greatest.',
   },
 ]
 
 export const givingAmounts = [500, 1000, 2500, 5000]
 
-// PLACEHOLDER equivalences — align with the real cost-per-impact figures.
+// PLACEHOLDER equivalences: align with the real cost-per-impact figures.
 export const giftEquivalences = {
   500: 'about 5 warm meals',
   1000: 'a family\u2019s groceries for a week',

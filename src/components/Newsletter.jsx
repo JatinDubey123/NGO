@@ -82,7 +82,7 @@ export default function Newsletter({ tone = 'light', source = 'footer' }) {
         {status === 'error'
           ? error
           : status === 'done'
-            ? 'Thank you — you are on the list. Watch your inbox for stories from the field.'
+            ? 'Thank you. You are on the list. Watch your inbox for stories from the field.'
             : 'One short email a month. Stories, drives and results. No spam, ever.'}
       </p>
     </form>

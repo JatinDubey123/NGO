@@ -12,7 +12,7 @@ const STATUS_STYLE = {
 const STATUSES = ['created', 'captured', 'failed', 'refunded']
 
 function when(value) {
-  if (!value) return '—'
+  if (!value) return '-'
   return new Date(value).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })
 }
 

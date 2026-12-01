@@ -1,6 +1,6 @@
 # Jivan Aahar Foundation
 
-Official website for **Jivan Aahar Foundation** — fighting hunger and restoring dignity through every meal served.
+Official website for **Jivan Aahar Foundation**: fighting hunger and restoring dignity through every meal served.
 
 ## Stack
 

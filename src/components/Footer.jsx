@@ -28,7 +28,7 @@ export default function Footer() {
             </div>
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-paper/70">
               Jivan Aahar is dedicated to fighting hunger and restoring dignity through every meal
-              served. With compassion at our core, we believe access to food is a basic human right —
+              served. With compassion at our core, we believe access to food is a basic human right,
               not a privilege.
             </p>
             <div className="mt-6 flex gap-2">
@@ -132,12 +132,15 @@ export default function Footer() {
             © {year} {site.name}. A registered non-profit organisation.
           </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <a href="#" className="transition hover:text-paper">
+            <Link to="/privacy" className="transition hover:text-paper">
               Privacy Policy
-            </a>
-            <a href="#" className="transition hover:text-paper">
+            </Link>
+            <Link to="/terms" className="transition hover:text-paper">
               Terms of Use
-            </a>
+            </Link>
+            <Link to="/refund-policy" className="transition hover:text-paper">
+              Refund Policy
+            </Link>
             <span>
               Designed &amp; developed by{' '}
               <a

@@ -34,7 +34,7 @@ export default function Lightbox({ items, index, onClose, onChange }) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={`${item.title} — image ${index + 1} of ${items.length}`}
+      aria-label={`${item.title}, image ${index + 1} of ${items.length}`}
       className="fixed inset-0 z-[80] flex items-center justify-center bg-ink/90 p-4 backdrop-blur-md sm:p-8"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose()

@@ -100,7 +100,7 @@ export default function DonorWall({ id = 'thank-you-wall' }) {
 
         {error ? (
           <p className="mt-10 rounded-2xl border border-ink/10 bg-paper px-4 py-3 text-sm text-ink-soft">
-            The wall could not load right now. Your gift is still recorded — please refresh in a
+            The wall could not load right now. Your gift is still recorded, so please refresh in a
             moment.
           </p>
         ) : null}

@@ -55,7 +55,7 @@ export function Hero() {
           </h1>
 
           <p className="text-lead mt-6 max-w-2xl text-paper/80">
-            Jivan Aahar means nourishment for life — the simple promise that no one should go
+            Jivan Aahar means nourishment for life, the simple promise that no one should go
             without. Since 2020 we have served meals, ration kits and care across twelve cities.
           </p>
 

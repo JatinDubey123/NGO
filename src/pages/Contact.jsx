@@ -93,7 +93,7 @@ export default function Contact() {
       <PageHero
         eyebrow="Contact"
         title="Let's talk about the change we can make"
-        lead="Questions about giving, partnering or volunteering? We would love to hear from you — a real person will reply."
+        lead="Questions about giving, partnering or volunteering? We would love to hear from you. A real person will reply."
       />
 
       <Section tone="paper">
@@ -283,7 +283,7 @@ export default function Contact() {
                 <div className="sm:col-span-2" role="status" aria-live="polite">
                   {sent ? (
                     <p className="rounded-2xl border border-forest-200 bg-forest-50 px-4 py-3 text-sm font-medium text-forest-800">
-                      Thank you — your message has been received. We will be in touch shortly.
+                      Thank you. Your message has been received. We will be in touch shortly.
                     </p>
                   ) : null}
                   {sendError ? (

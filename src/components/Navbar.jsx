@@ -9,7 +9,7 @@ function Logo({ light }) {
     <Link
       to="/"
       className="group flex items-center gap-2.5 rounded-full"
-      aria-label={`${site.name} — home`}
+      aria-label={`${site.name}, home`}
     >
       <span className="relative grid h-11 w-11 place-items-center overflow-hidden rounded-full ring-1 ring-black/5 sm:h-12 sm:w-12">
         <img src="/assets/logo.svg" alt="" className="h-full w-full object-cover" />
@@ -128,7 +128,7 @@ export default function Navbar() {
         />
       </div>
 
-      {/* Mobile menu — absolute so it anchors to the fixed header, not the viewport */}
+      {/* Mobile menu: absolute so it anchors to the fixed header, not the viewport */}
       <div
         id="mobile-menu"
         inert={!open || undefined}

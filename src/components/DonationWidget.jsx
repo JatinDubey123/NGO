@@ -263,10 +263,10 @@ export default function DonationWidget() {
               {frequency === 'monthly' ? 'Your monthly gift of' : 'Your gift of'}
             </p>
             <p className="font-display mt-1 text-3xl font-semibold">
-              {effective ? formatINR(effective * 100) : '—'}
+              {effective ? formatINR(effective * 100) : '-'}
             </p>
             <p className="mt-2 text-sm text-marigold-300">
-              {equivalent ? `That is ${equivalent}.` : 'Every amount helps — thank you.'}
+              {equivalent ? `That is ${equivalent}.` : 'Every amount helps. Thank you.'}
             </p>
           </div>
 
